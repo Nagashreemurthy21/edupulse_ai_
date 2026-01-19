@@ -1,46 +1,71 @@
-import { useContext, useState } from "react";
+import { useState, useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 import { api } from "../api";
+import "../App.css";
 
 export default function Login() {
-  const { setUser } = useContext(AuthContext);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const { setAuthType } = useContext(AuthContext);
 
-  const login = async () => {
-    const res = await api.post("/auth/login", { username, password });
-    setUser(res.data);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      setError("Please enter email and password");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      await api.post("/auth/login", {
+        email,
+        password,
+      });
+
+      // TEMP redirect after login
+      setAuthType("student");
+    } catch (err) {
+      setError("Invalid credentials or server error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-indigo-50 to-blue-100">
-      <div className="bg-white p-8 rounded-xl shadow-xl w-96">
-        <h2 className="text-2xl font-bold text-center text-indigo-600 mb-6">
-          EduPulse AI
-        </h2>
+    <div className="login-page">
+      <div className="login-card">
+        <h2 className="login-title">EduPulse AI</h2>
+        <p className="login-subtitle">Student Login</p>
 
         <input
-          className="w-full p-2 border rounded mb-3"
-          placeholder="Username"
-          onChange={(e) => setUsername(e.target.value)}
+          className="login-input"
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
+
         <input
-          className="w-full p-2 border rounded mb-4"
+          className="login-input"
           type="password"
           placeholder="Password"
+          value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        <button
-          onClick={login}
-          className="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700"
-        >
-          Login
-        </button>
+        {error && <p className="login-error">{error}</p>}
 
-        <p className="text-xs text-center mt-3 text-gray-400">
-          student1 / counselor1 | password: 1234
-        </p>
+        <button
+          className="login-btn"
+          onClick={handleLogin}
+          disabled={loading}
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
       </div>
     </div>
   );

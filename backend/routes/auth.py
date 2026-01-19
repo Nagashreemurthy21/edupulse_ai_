@@ -1,27 +1,12 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter
+from models import User
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-# Dummy users (replace with DB later)
-USERS = {
-    "student1": {"password": "1234", "role": "student"},
-    "counselor1": {"password": "1234", "role": "counselor"}
-}
-
-class LoginRequest(BaseModel):
-    username: str
-    password: str
+@router.post("/register")
+def register(user: User):
+    return {"message": "User registered", "email": user.email}
 
 @router.post("/login")
-def login(data: LoginRequest):
-    user = USERS.get(data.username)
-
-    if not user or user["password"] != data.password:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-
-    return {
-        "message": "Login successful",
-        "username": data.username,
-        "role": user["role"]
-    }
+def login(user: User):
+    return {"message": "Login successful", "email": user.email}

@@ -1,21 +1,20 @@
 import { useContext } from "react";
-import { AuthProvider, AuthContext } from "./context/AuthContext";
+import { AuthContext } from "./context/AuthContext";
+
+import Hero from "./components/Hero";
 import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
-import CounselorDashboard from "./pages/CounselorDashboard";
 
-function AppContent() {
-  const { user } = useContext(AuthContext);
+function App() {
+  const { authType } = useContext(AuthContext);
 
-  if (!user) return <Login />;
-  if (user.role === "student") return <StudentDashboard />;
-  return <CounselorDashboard />;
+  if (authType === null) return <Hero />;
+
+  if (authType === "login") return <Login />;
+
+  if (authType === "student") return <StudentDashboard />;
+
+  return <Hero />;
 }
 
-export default function App() {
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
-  );
-}
+export default App;
